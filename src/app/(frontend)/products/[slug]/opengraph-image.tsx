@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { SALES_PAUSED } from '@/lib/sales'
 import { getPayloadClient, formatPrice } from '@/lib/payload'
 import { imageResponseToJpeg, getCormorantFonts } from '@/lib/og'
 
@@ -126,9 +127,11 @@ export default async function ProductOGImage({
               paddingTop: 24,
             }}
           >
-            <div style={{ fontSize: 40, color: '#1a1714' }}>
-              {formatPrice(product.price)}
-            </div>
+            {!SALES_PAUSED && (
+              <div style={{ fontSize: 40, color: '#1a1714' }}>
+                {formatPrice(product.price)}
+              </div>
+            )}
             <div
               style={{
                 fontSize: 22,
@@ -140,7 +143,7 @@ export default async function ProductOGImage({
                 alignSelf: 'flex-start',
               }}
             >
-              Shop now ›
+              {SALES_PAUSED ? 'See the piece' : 'Shop now ›'}
             </div>
           </div>
         </div>

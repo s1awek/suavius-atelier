@@ -4,6 +4,7 @@ import type { Media } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { ContactForm } from '@/components/ContactForm'
+import { SALES_PAUSED, COMMISSIONS_PAUSED_NOTICE } from '@/lib/sales'
 
 export const revalidate = 600
 
@@ -92,12 +93,21 @@ export default async function BespokePage() {
             We take a small number of commissions each month. If it can be drawn and made as a
             circuit board to our standard, we will quote it.
           </p>
-          <a
-            href="#start"
-            className="mt-8 inline-flex items-center min-h-12 px-7 border border-dark/25 hover:border-copper hover:text-copper transition-colors"
-          >
-            Start a commission
-          </a>
+          {SALES_PAUSED ? (
+            <p
+              role="status"
+              className="mt-8 max-w-xl border border-dark/15 bg-warm-mid/40 px-5 py-4 text-sm text-ink leading-relaxed"
+            >
+              {COMMISSIONS_PAUSED_NOTICE}
+            </p>
+          ) : (
+            <a
+              href="#start"
+              className="mt-8 inline-flex items-center min-h-12 px-7 border border-dark/25 hover:border-copper hover:text-copper transition-colors"
+            >
+              Start a commission
+            </a>
+          )}
         </div>
         {bench?.url && (
           <figure className="md:col-span-6">
@@ -171,44 +181,46 @@ export default async function BespokePage() {
         </div>
       </section>
 
-      <section id="start" className="max-w-7xl mx-auto px-6 pt-20 md:pt-28 scroll-mt-8">
-        <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <h2 className="text-4xl md:text-6xl text-dark leading-[1.02]">
-              Start a <em className="text-copper">commission.</em>
-            </h2>
-            <p className="mt-6 text-lg text-ink leading-relaxed max-w-md">
-              Tell us what you would like made. We reply to every enquiry personally, within two
-              business days.
-            </p>
-            <div className="mt-10 border-t border-dark/15 pt-6 text-base space-y-2 max-w-md">
-              <p className="text-ink-muted">Prefer email?</p>
-              <p>
-                <a
-                  href="mailto:orders@suaviusatelier.com"
-                  className="inline-block py-1 text-dark underline underline-offset-4 hover:text-copper"
-                >
-                  orders@suaviusatelier.com
-                </a>
+      {!SALES_PAUSED && (
+        <section id="start" className="max-w-7xl mx-auto px-6 pt-20 md:pt-28 scroll-mt-8">
+          <div className="grid gap-12 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <h2 className="text-4xl md:text-6xl text-dark leading-[1.02]">
+                Start a <em className="text-copper">commission.</em>
+              </h2>
+              <p className="mt-6 text-lg text-ink leading-relaxed max-w-md">
+                Tell us what you would like made. We reply to every enquiry personally, within two
+                business days.
               </p>
-              <p className="pt-2 text-sm text-ink-muted leading-relaxed">
-                For more than 100 pieces, or a deadline under three weeks, say so in the first
-                line and we will reply first.
-              </p>
+              <div className="mt-10 border-t border-dark/15 pt-6 text-base space-y-2 max-w-md">
+                <p className="text-ink-muted">Prefer email?</p>
+                <p>
+                  <a
+                    href="mailto:orders@suaviusatelier.com"
+                    className="inline-block py-1 text-dark underline underline-offset-4 hover:text-copper"
+                  >
+                    orders@suaviusatelier.com
+                  </a>
+                </p>
+                <p className="pt-2 text-sm text-ink-muted leading-relaxed">
+                  For more than 100 pieces, or a deadline under three weeks, say so in the first
+                  line and we will reply first.
+                </p>
+              </div>
+            </div>
+            <div className="md:col-span-7">
+              <ContactForm
+                fixedSubject="Bespoke enquiry"
+                submitLabel="Send enquiry"
+                successTitle="Enquiry received"
+                successBody="Thank you, your commission enquiry is in. We reply within two business days with a design direction and a quote."
+                messageLabel="Your idea"
+                messageHint="A short description, any references, the quantity, your deadline, and a budget if you have one in mind."
+              />
             </div>
           </div>
-          <div className="md:col-span-7">
-            <ContactForm
-              fixedSubject="Bespoke enquiry"
-              submitLabel="Send enquiry"
-              successTitle="Enquiry received"
-              successBody="Thank you, your commission enquiry is in. We reply within two business days with a design direction and a quote."
-              messageLabel="Your idea"
-              messageHint="A short description, any references, the quantity, your deadline, and a budget if you have one in mind."
-            />
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   )
 }

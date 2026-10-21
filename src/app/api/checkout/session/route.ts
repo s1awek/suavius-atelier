@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { SALES_PAUSED, SALES_PAUSED_NOTICE } from '@/lib/sales'
 import type { Media, PersonalizationOption, Product } from '@/payload-types'
 import { getPayloadClient } from '@/lib/payload'
 import { getStripe } from '@/lib/stripe'
@@ -149,6 +150,11 @@ function resolvePersonalizations(
 }
 
 export async function POST(req: Request) {
+  // Sales paused (lib/sales.ts): no new Stripe session, even for a cart a visitor kept
+  // in the browser from before the pause.
+  if (SALES_PAUSED) {
+    return NextResponse.json({ error: SALES_PAUSED_NOTICE }, { status: 503 })
+  }
   const ip = getClientIp(req)
   const limit = await enforceRatelimit(checkoutRatelimit, ip)
   if (!limit.ok) {

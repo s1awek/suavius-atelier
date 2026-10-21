@@ -5,6 +5,7 @@ import { applyRedirect } from '@/lib/redirects'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Media, Product } from '@/payload-types'
 import { getPayloadClient, formatPrice } from '@/lib/payload'
+import { SALES_PAUSED, SALES_PAUSED_NOTICE } from '@/lib/sales'
 import { ProductPurchasePanel } from '@/components/ProductPurchasePanel'
 import type { PdpPersonalization } from '@/components/PersonalizationFields'
 import { ProductGallery, type GalleryImage, type GalleryVideo } from '@/components/ProductGallery'
@@ -156,15 +157,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       title: brandedTitle,
       description,
     },
-    other: {
-      'product:price:amount': priceAmount,
-      'product:price:currency': 'EUR',
-      'product:availability': availability,
-      // Legacy aliases some scrapers (incl. Pinterest) still read.
-      'og:price:amount': priceAmount,
-      'og:price:currency': 'EUR',
-      'og:availability': inStock ? 'instock' : 'oos',
-    },
+    // No price or availability claims while sales are paused (lib/sales.ts).
+    other: SALES_PAUSED
+      ? {}
+      : {
+          'product:price:amount': priceAmount,
+          'product:price:currency': 'EUR',
+          'product:availability': availability,
+          // Legacy aliases some scrapers (incl. Pinterest) still read.
+          'og:price:amount': priceAmount,
+          'og:price:currency': 'EUR',
+          'og:availability': inStock ? 'instock' : 'oos',
+        },
   }
 }
 
@@ -236,14 +240,21 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       image: images.map((img) => img.url).filter(Boolean),
       url: productUrl,
       brand: { '@type': 'Brand', name: 'Suavius Atelier' },
-      offers: {
-        '@type': 'Offer',
-        url: productUrl,
-        priceCurrency: 'EUR',
-        price: (product.price / 100).toFixed(2),
-        availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-        itemCondition: 'https://schema.org/NewCondition',
-      },
+      // No Offer (price) in structured data while sales are paused (lib/sales.ts).
+      ...(SALES_PAUSED
+        ? {}
+        : {
+            offers: {
+              '@type': 'Offer',
+              url: productUrl,
+              priceCurrency: 'EUR',
+              price: (product.price / 100).toFixed(2),
+              availability: inStock
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+              itemCondition: 'https://schema.org/NewCondition',
+            },
+          }),
     },
     ...(video
       ? [
@@ -315,32 +326,43 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <div className="contents md:block md:col-span-5 md:sticky md:top-8">
           <div className="order-1 md:order-none">
             <h1 className="text-[2rem] md:text-5xl text-dark leading-[1.04]">{product.title}</h1>
-            <p className="mt-2 md:mt-4 text-xl md:text-2xl text-dark">
-              {onSale && (
-                <span className="line-through text-ink-muted mr-3">
-                  {formatPrice(product.compareAtPrice!)}
-                </span>
-              )}
-              <span>{formatPrice(product.price)}</span>
-            </p>
+            {!SALES_PAUSED && (
+              <p className="mt-2 md:mt-4 text-xl md:text-2xl text-dark">
+                {onSale && (
+                  <span className="line-through text-ink-muted mr-3">
+                    {formatPrice(product.compareAtPrice!)}
+                  </span>
+                )}
+                <span>{formatPrice(product.price)}</span>
+              </p>
+            )}
           </div>
           <div className="order-3 md:order-none -mt-6 md:mt-0">
-            <ProductPurchasePanel
-              productId={product.id}
-              title={product.title}
-              slug={product.slug ?? ''}
-              price={product.price}
-              imageUrl={images[0]?.url ?? null}
-              currency="EUR"
-              variants={(product.variants ?? []).map((v) => ({
-                name: v.name,
-                sku: v.sku,
-                stock: typeof v.stock === 'number' ? v.stock : 0,
-              }))}
-              personalizations={resolvePersonalizations(product)}
-            />
+            {SALES_PAUSED ? (
+              <p
+                role="status"
+                className="mt-8 border border-dark/15 bg-warm-mid/40 px-5 py-4 text-sm text-ink leading-relaxed"
+              >
+                {SALES_PAUSED_NOTICE}
+              </p>
+            ) : (
+              <ProductPurchasePanel
+                productId={product.id}
+                title={product.title}
+                slug={product.slug ?? ''}
+                price={product.price}
+                imageUrl={images[0]?.url ?? null}
+                currency="EUR"
+                variants={(product.variants ?? []).map((v) => ({
+                  name: v.name,
+                  sku: v.sku,
+                  stock: typeof v.stock === 'number' ? v.stock : 0,
+                }))}
+                personalizations={resolvePersonalizations(product)}
+              />
+            )}
 
-            <TrustShippingNote shippingFrom={shippingFrom} currency="EUR" />
+            {!SALES_PAUSED && <TrustShippingNote shippingFrom={shippingFrom} currency="EUR" />}
 
             {product.description && (
               <div className="prose prose-neutral mt-10 max-w-none text-ink border-t border-dark/15 pt-8">
@@ -348,7 +370,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               </div>
             )}
 
-            {product.material === 'wood' && (
+            {!SALES_PAUSED && product.material === 'wood' && (
               <RegisterInterestDialog
                 productId={product.id}
                 topic="gold-foil-personalization"

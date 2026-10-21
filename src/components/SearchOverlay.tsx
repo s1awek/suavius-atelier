@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchUI } from '@/lib/search-ui'
 import type { ProductSearchResult } from '@/lib/product-query'
 import { formatPrice } from '@/lib/format'
+import { SALES_PAUSED } from '@/lib/sales'
 
 const MIN_QUERY = 2
 const DEBOUNCE_MS = 250
@@ -346,14 +347,16 @@ function ResultRow({
       <span className="flex-1 min-w-0 font-display text-lg text-dark group-hover:text-copper transition-colors truncate">
         {product.title}
       </span>
-      <span className="text-sm whitespace-nowrap">
-        {onSale && (
-          <span className="line-through text-ink-muted mr-2">
-            {formatPrice(product.compareAtPrice!)}
-          </span>
-        )}
-        <span className="text-ink">{formatPrice(product.price)}</span>
-      </span>
+      {!SALES_PAUSED && (
+        <span className="text-sm whitespace-nowrap">
+          {onSale && (
+            <span className="line-through text-ink-muted mr-2">
+              {formatPrice(product.compareAtPrice!)}
+            </span>
+          )}
+          <span className="text-ink">{formatPrice(product.price)}</span>
+        </span>
+      )}
     </Link>
   )
 }

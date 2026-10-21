@@ -6,6 +6,8 @@ import { CartDrawer } from '@/components/CartDrawer'
 import { SearchOverlay } from '@/components/SearchOverlay'
 import { CookieConsent } from '@/components/CookieConsent'
 import { TestModeBanner } from '@/components/TestModeBanner'
+import { SalesPausedBanner } from '@/components/SalesPausedBanner'
+import { SALES_PAUSED } from '@/lib/sales'
 import { DraftPreviewBanner } from '@/components/DraftPreviewBanner'
 import { AnalyticsGate } from '@/components/AnalyticsGate'
 import './styles.css'
@@ -82,11 +84,11 @@ export default function RootLayout(props: { children: React.ReactNode }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
         <DraftPreviewBanner />
-        <TestModeBanner />
+        {SALES_PAUSED ? <SalesPausedBanner /> : <TestModeBanner />}
         <Header />
         <main className="flex-1">{props.children}</main>
         <Footer />
-        <CartDrawer />
+        {!SALES_PAUSED && <CartDrawer />}
         <SearchOverlay />
         <CookieConsent />
         <AnalyticsGate />

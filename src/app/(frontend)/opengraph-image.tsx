@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { SALES_PAUSED } from '@/lib/sales'
 import { imageResponseToJpeg, getCormorantFonts } from '@/lib/og'
 
 export const alt = 'Suavius Atelier - hand-designed PCB coasters and wood accessories'
@@ -62,7 +63,7 @@ export default async function OGImage() {
               letterSpacing: '0.05em',
             }}
           >
-            Shop the collection
+            {SALES_PAUSED ? 'See the collection' : 'Shop the collection'}
           </div>
           <div style={{ fontSize: 22, color: '#8c7b6b' }}>suaviusatelier.com</div>
         </div>

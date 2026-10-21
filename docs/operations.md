@@ -58,6 +58,26 @@ the live `/` and confirm one new token value is in it; if not, redeploy without 
 Deploy cadence: batch related changes; deploy at sensible checkpoints. Don't deploy on
 every tiny edit (clutters Vercel), don't let changes pile up for weeks either.
 
+## Sales switch (catalogue-only mode)
+
+`src/lib/sales.ts` holds one constant, `SALES_PAUSED`. While it is `true` the site is a
+catalogue: no prices (cards, product page, search, home hero, OG images), no cart button or
+drawer, no add-to-cart, stock alerts or gold-foil interest form, no payment badges, no
+`Offer` in the product JSON-LD and no `product:price` / `og:price` meta (Pinterest Rich Pins
+and Google read those), the bespoke page shows a notice instead of the commission form, and
+`POST /api/checkout/session` answers 503 before touching Stripe, so a cart kept in a
+browser from before the pause cannot pay. Every page shows `SALES_PAUSED_NOTICE` in the top
+bar. Orders already paid, the Stripe webhook, newsletter and contact form are untouched.
+
+- **State since 2026-10-21: paused.** Owner's decision: physical products on hold. The Etsy
+  listings of the physical shop were deactivated the same day (repo `etsy`,
+  `docs/shop-b-suspension.json`).
+- **Reopen:** set `SALES_PAUSED = false`, push to `main`, then on the live site check a
+  product page (price, Add to cart) and `/bespoke` (form back).
+- Measured before the push (local `pnpm start` of the build): home, `/products`, a product page
+  at 1280 and 390 px and `/bespoke` had no cart button, no "Add to cart", no euro price, the
+  notice present, 0 page errors; the checkout endpoint returned 503.
+
 ## Content editing & on-demand revalidation
 
 Public pages are statically prerendered / ISR-cached (each route sets `revalidate`).

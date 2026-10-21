@@ -3,6 +3,7 @@ import Image from 'next/image'
 import type { Product, Media } from '@/payload-types'
 import { formatPrice } from '@/lib/payload'
 import { ProductBadges } from './ProductBadges'
+import { SALES_PAUSED } from '@/lib/sales'
 
 function productImages(product: Product): Media[] {
   return (product.images ?? [])
@@ -63,14 +64,16 @@ export function ProductCard({
         <h3 className="text-lg md:text-xl text-dark leading-snug group-hover:text-copper transition-colors">
           {product.title}
         </h3>
-        <p className="text-base whitespace-nowrap">
-          {onSale && (
-            <span className="line-through text-ink-muted mr-2">
-              {formatPrice(product.compareAtPrice!)}
-            </span>
-          )}
-          <span className="text-ink">{formatPrice(product.price)}</span>
-        </p>
+        {!SALES_PAUSED && (
+          <p className="text-base whitespace-nowrap">
+            {onSale && (
+              <span className="line-through text-ink-muted mr-2">
+                {formatPrice(product.compareAtPrice!)}
+              </span>
+            )}
+            <span className="text-ink">{formatPrice(product.price)}</span>
+          </p>
+        )}
       </div>
     </Link>
   )

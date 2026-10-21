@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getPayloadClient } from '@/lib/payload'
 import { PaymentBadges } from './PaymentBadges'
+import { SALES_PAUSED } from '@/lib/sales'
 import { NewsletterForm } from './NewsletterForm'
 import { AnalyticsOptOut } from './AnalyticsOptOut'
 
@@ -138,7 +139,7 @@ export async function Footer() {
           <p className="text-xs text-ink-muted">
             © {year} {storeName}. All rights reserved.
           </p>
-          <PaymentBadges variant="footer" />
+          {!SALES_PAUSED && <PaymentBadges variant="footer" />}
         </div>
       </div>
       <div className="border-t border-warm-mid bg-dark/[0.03]">

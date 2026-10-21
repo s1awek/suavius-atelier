@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SALES_PAUSED } from '@/lib/sales'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { Media, Product } from '@/payload-types'
@@ -186,7 +187,7 @@ export default async function MaterialsPage() {
             href="/products"
             className="inline-flex items-center min-h-12 px-7 bg-enig text-board font-medium hover:bg-dark hover:text-warm transition-colors"
           >
-            Shop the coasters
+            {SALES_PAUSED ? 'See the coasters' : 'Shop the coasters'}
           </Link>
           <Link
             href="/about"

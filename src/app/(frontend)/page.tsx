@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Media, Product } from '@/payload-types'
 import { getPayloadClient, formatPrice } from '@/lib/payload'
+import { SALES_PAUSED } from '@/lib/sales'
 import { ProductCard } from '@/components/ProductCard'
 import { HeroVideo } from '@/components/home/HeroVideo'
 import { TurnItOver, type Face } from '@/components/home/TurnItOver'
@@ -113,7 +114,7 @@ export default async function HomePage() {
               Each coaster is a real circuit board, 1.6 mm of glass-fibre laminate with a plated
               gold rim and a printed picture. There is one in solid ash, too.
             </p>
-            {pcbFrom !== null && (
+            {!SALES_PAUSED && pcbFrom !== null && (
               <p className="mt-5 md:mt-7 text-lg md:text-xl text-silk">
                 PCB coasters {formatPrice(pcbFrom)}
                 {woodFrom !== null && (
@@ -126,7 +127,7 @@ export default async function HomePage() {
                 href="/products"
                 className="inline-flex items-center min-h-12 px-7 bg-enig text-board font-medium hover:bg-silk transition-colors"
               >
-                Shop the coasters
+                {SALES_PAUSED ? 'See the coasters' : 'Shop the coasters'}
               </Link>
               {faces && (
                 <a

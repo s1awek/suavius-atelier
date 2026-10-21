@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getPayloadClient } from '@/lib/payload'
 import { CartButton } from './CartButton'
+import { SALES_PAUSED } from '@/lib/sales'
 import { SearchButton } from './SearchButton'
 import { MobileMenu } from './MobileMenu'
 
@@ -55,11 +56,11 @@ export async function Header() {
             Contact
           </Link>
           <SearchButton />
-          <CartButton />
+          {!SALES_PAUSED && <CartButton />}
         </nav>
         <div className="flex md:hidden items-center gap-4">
           <SearchButton />
-          <CartButton />
+          {!SALES_PAUSED && <CartButton />}
           <MobileMenu storeName={storeName} email="orders@suaviusatelier.com" />
         </div>
       </div>
