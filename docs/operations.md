@@ -213,3 +213,8 @@ ones (assuming the search_path issue above is resolved).
   `config.yaml`, so a global `minimumReleaseAge` set there is silently ignored (`pnpm add` picked ratelimit 2.2.4,
   2 days old). Pass `--config.minimum-release-age=4320` explicitly, or set it where pnpm 10 reads it. `node_modules`
   had again been installed by pnpm 12 (store v11); reinstalled with pnpm 10 from the unchanged lockfile.
+  **Status: DEPLOYED 2026-12-03** - commit `a768d6f` fast-forwarded onto `main`, Vercel production build succeeded
+  (GitHub deployment 8249884159, 07:52 UTC, about a minute after the push; preview from the work branch built first).
+  Verified on production right after: `pnpm deploy:check --no-wait` clean (12 routes 200, no console/JS/network
+  errors on 3 routes in a browser); one `POST /api/contact` with a non-JSON body returned 400 `Invalid request`, so
+  the limiter ran with the new SDKs without throwing (it runs before body parsing; a throw would be a 500).
