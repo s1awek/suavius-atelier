@@ -195,3 +195,21 @@ ones (assuming the search_path issue above is resolved).
      (`allowBuilds: … set this to true or false`) - delete it, the real setting lives in `package.json` `pnpm.onlyBuiltDependencies`.
   5. Payload security releases are announced on Discord #announcements (@everyone); the Discord mail notification carries
      no content, so read the GitHub advisories, then check `package.json` here.
+
+- **2026-11-30: Upstash SDK security advisories** (Upstash mail "Security update: upgrade your Upstash SDKs").
+  Relevant here: `@upstash/redis` 1.41.1 (GHSA-47w4-pcfr-c689 subscribe/psubscribe channel names, GHSA-4mjg-j935-75w4
+  user-chosen field names in results) and `@upstash/ratelimit` 2.2.2 (GHSA-68ff-r5pp-v2p3 untrusted identifiers).
+  **Exposure: none found.** `src/lib/ratelimit.ts` uses only `slidingWindow` with the client IP as identifier; the
+  ratelimit issues need `resetUsedTokens()` with an attacker-controlled identifier, or `tokenBucket` with
+  `dynamicLimits`/`enableProtection`; the redis issues need `subscribe`/`psubscribe` or hash/stream/search results,
+  none of which the store calls. Upgraded anyway (2026-12-03): `@upstash/redis` 1.38.0 -> 1.41.1,
+  `@upstash/ratelimit` 2.0.8 -> 2.2.3 (2.2.3 requires redis ^1.41.1; 2.2.4 skipped, younger than the 3-day release
+  age and its only fix concerns non-Upstash Redis backends). No code changes: the new reserved-identifier check
+  (`dynamic`, `denyList`, `events:<n>`, `ipDenyListStatus` throw) runs only in `tokenBucket`. Note redis 1.40.0 changed
+  the default `responseEncoding` to `false` (plain JSON instead of base64); the limiter's Lua replies are numbers.
+  Verified locally: `pnpm verify` green; a live limiter run against Upstash with the new SDKs (unique key prefix,
+  analytics on, keys deleted afterwards) allowed 3 and blocked the 4th call for an IPv4, an IPv6 and `unknown`.
+  Lesson: inside this repo `pnpm` runs as 10.x (the `packageManager` pin), which does not read the pnpm 11+ global
+  `config.yaml`, so a global `minimumReleaseAge` set there is silently ignored (`pnpm add` picked ratelimit 2.2.4,
+  2 days old). Pass `--config.minimum-release-age=4320` explicitly, or set it where pnpm 10 reads it. `node_modules`
+  had again been installed by pnpm 12 (store v11); reinstalled with pnpm 10 from the unchanged lockfile.
